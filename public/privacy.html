@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — VeerAlyze Studio Pro</title>
+    <meta name="description" content="How VeerAlyze protects your uploaded videos, Google profile, Private Creator Vault isolation, and YouTube API permissions.">
+    <meta name="theme-color" content="#06070a">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #06070a;
+            color: #e2e8f0;
+            line-height: 1.75;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(600px circle at 15% 10%, rgba(168, 85, 247, 0.14), transparent 60%),
+                radial-gradient(500px circle at 85% 20%, rgba(16, 185, 129, 0.1), transparent 60%);
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(6, 7, 10, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: #fff; }
+        .brand img { width: 32px; height: 32px; border-radius: 8px; }
+        .brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+        .brand-name span {
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-pill {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(255, 0, 51, 0.14);
+            border: 1px solid rgba(255, 0, 51, 0.35);
+            color: #ff4d6d;
+        }
+        .nav-links { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 9px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+        .nav-links a.active { color: #fff; background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.35); }
+        .nav-links a.cta-app {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: #fff;
+            margin-left: 0.3rem;
+        }
+        .container { position: relative; z-index: 1; max-width: 860px; margin: 2.5rem auto; padding: 0 1.5rem 4rem; }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+        }
+        .back-btn:hover { background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); }
+        .tab-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.4rem;
+            border-radius: 12px;
+            width: fit-content;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tab-pill { padding: 0.45rem 1.1rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; color: #94a3b8; text-decoration: none; transition: all 0.2s; }
+        .tab-pill.active { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; }
+        .tab-pill:hover:not(.active) { color: #fff; background: rgba(255, 255, 255, 0.06); }
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.35rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .updated { color: #64748b; font-size: 0.85rem; margin-bottom: 2rem; }
+        h2 { font-size: 1.2rem; font-weight: 700; color: #c084fc; margin: 2rem 0 0.75rem; }
+        p { color: #cbd5e1; margin-bottom: 1rem; font-size: 0.96rem; }
+        ul { color: #cbd5e1; padding-left: 1.4rem; margin-bottom: 1.2rem; }
+        ul li { margin-bottom: 0.45rem; font-size: 0.95rem; }
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 1.4rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .vault-highlight {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .card strong { color: #fff; }
+        a { color: #a78bfa; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .divider { border: none; border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 2.5rem 0 1.5rem; }
+        .page-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; color: #64748b; font-size: 0.82rem; }
+        @media (max-width: 640px) {
+            header { padding: 0.8rem 1rem; }
+            .brand-pill { display: none; }
+            h1 { font-size: 1.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+    <header>
+        <a href="/" class="brand">
+            <img src="logo.png" alt="VeerAlyze Logo">
+            <span class="brand-name">Veer<span>Alyze</span></span>
+            <span class="brand-pill">STUDIO PRO</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/terms.html">Terms</a>
+            <a href="/privacy.html" class="active">Privacy</a>
+            <a href="/support.html">Help &amp; Vault</a>
+            <a href="/" class="cta-app"><i class="fa-solid fa-arrow-left"></i> Studio</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <a href="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Analyzer</a>
+
+        <div class="tab-pills">
+            <a href="/terms.html" class="tab-pill">Terms of Service</a>
+            <a href="/privacy.html" class="tab-pill active">Privacy Policy</a>
+            <a href="/support.html" class="tab-pill">Help &amp; Creator Guide</a>
+        </div>
+
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: November 26, 2026 &bull; VeerAlyze Studio Pro</p>
+
+        <div class="card vault-highlight">
+            <p><strong>Zero Cross-User Leakage Guarantee:</strong> VeerAlyze enforces strict per-account storage isolation. Guest uploads are deleted immediately after analysis completes, while signed-in creator videos are saved privately inside an authenticated UID-locked vault accessible only to your signed-in account.</p>
+        </div>
+
+        <h2>1. Information We Collect</h2>
+        <ul>
+            <li><strong>Google Account Profile:</strong> When signing in with Google, we receive your name, email address, unique user ID (UID), and avatar image to authenticate your session and isolate your creator vault.</li>
+            <li><strong>Uploaded Videos &amp; Thumbnails:</strong>
+                <ul>
+                    <li><strong>Without Sign-In (Guest Mode):</strong> Source videos are processed ephemerally and deleted immediately after analysis finishes (<code>0</code> permanent server video storage).</li>
+                    <li><strong>Signed-In Creators:</strong> Uploaded videos and Full-HD extracted thumbnails are saved strictly in your private isolated server vault (<code>user_storage/&lt;uid&gt;/</code>) so you can replay videos and re-open full reports inside History &amp; Dashboard.</li>
+                </ul>
+            </li>
+            <li><strong>Studio Preferences &amp; Reports:</strong> Analysis results and creator preferences (default video format, overlay preference, handle) are stored strictly under your account.</li>
+            <li><strong>YouTube Data (Optional):</strong> Only when explicitly linked, we fetch channel stats, video lists, and upload targets using scoped Google OAuth permissions.</li>
+        </ul>
+
+        <h2>2. Security &amp; Access Controls</h2>
+        <ul>
+            <li>All private video and thumbnail routes verify your Firebase ID Token and/or HMAC-SHA256 signed <code>HttpOnly</code> session cookie (<code>va_session</code>).</li>
+            <li>Every media request strictly checks <code>authenticatedUid === ownerUid</code> (<code>401</code> when signed out, <code>403</code> across different accounts).</li>
+            <li>Public static directory access to uploaded videos is disabled (<code>404</code>).</li>
+            <li>Shared report snapshots created via the Share button automatically strip private server video paths before generating public view links.</li>
+        </ul>
+
+        <h2>3. Your Control, Data Export &amp; Deletion</h2>
+        <p>You stay in complete control of your files and history:</p>
+        <ul>
+            <li>Delete any single video report + source video permanently from the <strong>History</strong> drawer trash button.</li>
+            <li>Export all your saved preferences &amp; history JSON anytime from <strong>Profile &rarr; Private Vault &rarr; Export All Data</strong>.</li>
+            <li>Wipe 100% of your server-stored videos, thumbnails, and history instantly via <strong>Profile &rarr; Private Vault &rarr; Clear Private Vault</strong>, or email <a href="mailto:sbhimukesh803@gmail.com">sbhimukesh803@gmail.com</a>.</li>
+        </ul>
+
+        <h2>4. Google &amp; YouTube API Services Compliance</h2>
+        <p>By connecting your YouTube channel, you acknowledge the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>. VeerAlyze's use and transfer to any other app of information received from Google APIs adheres strictly to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+        <h2>5. Contact Us</h2>
+        <div class="card">
+            <p><strong>VeerAlyze Privacy &amp; Support</strong><br>
+            Help Center: <a href="/support.html">VeerAlyze Support &amp; Guide</a><br>
+            Email: <a href="mailto:sbhimukesh803@gmail.com">sbhimukesh803@gmail.com</a></p>
+        </div>
+
+        <hr class="divider">
+        <div class="page-footer">
+            <span>&copy; 2026 VeerAlyze Studio Pro. All rights reserved.</span>
+            <span><a href="/terms.html">Terms of Service</a> &bull; <a href="/support.html">Support</a></span>
+        </div>
+    </main>
+</body>
+</html>

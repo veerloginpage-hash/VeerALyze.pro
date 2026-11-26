@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeerAlyze — Studio Pro YouTube Intelligence</title>
+    <meta name="description" content="Production AI YouTube video & Shorts intelligence: 0-5s hook radar, SEO, real HD freeze-frame thumbnails, Private Creator Vault, and YouTube Studio sync.">
+    <meta name="theme-color" content="#06070a">
+    <meta property="og:title" content="VeerAlyze — Studio Pro YouTube Intelligence">
+    <meta property="og:description" content="Analyze hooks, extract Full-HD freeze-frame thumbnails, simulate feeds, and manage your Private Creator Vault.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+    <div class="glow-blob blob-3"></div>
+
+    <!-- History Drawer -->
+    <div class="history-overlay" id="history-overlay"></div>
+    <div class="history-drawer" id="history-drawer">
+        <div class="history-drawer-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Analysis History</h3>
+            <button class="history-close-btn" id="history-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+        <div class="history-empty" id="history-empty" style="display:none;">
+            <i class="fa-solid fa-folder-open"></i>
+            <p>No saved analyses yet.<br>Analyze a video to start.</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo" id="brand-logo-home" role="button" tabindex="0" title="Return to Analyzer Home" style="cursor:pointer;">
+                <div class="logo-media-wrap">
+                    <img src="logo.png" alt="VeerAlyze Logo" class="logo-img">
+                    <span class="yt-indicator-dot" title="YouTube Algorithm Connected"><i class="fa-brands fa-youtube"></i></span>
+                </div>
+                <div class="logo-text-group">
+                    <h1>Veer<span>Alyze</span></h1>
+                    <span class="creator-studio-pill"><i class="fa-solid fa-bolt"></i> STUDIO PRO</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" id="history-btn" title="Analysis History & Saved Videos"><i class="fa-solid fa-clock-rotate-left"></i> <span>History</span></button>
+                <button class="header-btn dashboard-btn hidden" id="dashboard-btn" title="Creator Analytics Dashboard"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></button>
+                <div class="auth-widget" id="auth-widget"></div>
+                <div class="api-status" id="api-status-badge" title="Engine & Storage Health"><span class="status-dot"></span> Checking...</div>
+            </div>
+        </header>
+
+        <div class="shared-report-banner hidden" id="shared-report-banner">
+            <div class="shared-banner-left">
+                <span class="shared-banner-pill"><i class="fa-solid fa-share-nodes"></i> Shared Report</span>
+                <span class="shared-banner-text" id="shared-banner-text">Viewing public VeerAlyze analysis snapshot</span>
+            </div>
+            <button type="button" class="shared-banner-cta" id="shared-analyze-own-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Your Video</button>
+        </div>
+
+        <div class="warning-banner hidden" id="api-key-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div><strong>Missing API Key:</strong> Add <code>GEMINI_API_KEY=your_key</code> to <code>.env</code> file and restart.</div>
+        </div>
+
+        <main class="main-content">
+
+            <!-- ═══ UPLOAD & CREATOR SUITE ═══ -->
+            <section class="card upload-section creator-upload-card" id="upload-card">
+                
+                <!-- Hero Section: YouTube Algorithm Studio -->
+                <div class="creator-hero-banner">
+                    <h1 class="creator-hero-title">
+                        Crack the YouTube Algorithm <br>
+                        <span class="creator-gradient-text">Before You Hit Publish</span>
+                    </h1>
+
+                    <!-- Interactive Algorithm Feature Bar -->
+                    <div class="creator-stats-ticker">
+                        <div class="stat-ticker-item">
+                            <div class="ticker-icon hook-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                            <div class="ticker-text">
+                                <span class="ticker-title">0–5s Hook Velocity</span>
+                                <span class="ticker-desc">Viewer retention predictor</span>
+                            </div>
+                        </div>
+                        <div class="stat-ticker-sep"></div>
+                        <div class="stat-ticker-item">
+                            <div class="ticker-icon thumb-icon"><i class="fa-solid fa-camera"></i></div>
+                            <div class="ticker-text">
+                                <span class="ticker-title">Smart Moments</span>
+                                <span class="ticker-desc">Direct footage thumbnails</span>
+                            </div>
+                        </div>
+                        <div class="stat-ticker-sep"></div>
+                        <div class="stat-ticker-item">
+                            <div class="ticker-icon audio-icon"><i class="fa-solid fa-headphones"></i></div>
+                            <div class="ticker-text">
+                                <span class="ticker-title">Audio & Pacing</span>
+                                <span class="ticker-desc">Speech WPM & music harmony</span>
+                            </div>
+                        </div>
+                        <div class="stat-ticker-sep"></div>
+                        <div class="stat-ticker-item">
+                            <div class="ticker-icon feed-icon"><i class="fa-brands fa-youtube"></i></div>
+                            <div class="ticker-text">
+                                <span class="ticker-title">Feed Simulator</span>
+                                <span class="ticker-desc">Mobile & Desktop CTR test</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Format Selection Tabs -->
+                <div class="format-selection-container">
+                    <div class="format-tabs-label"><i class="fa-solid fa-sliders"></i> Target Video Format:</div>
+                    <div class="format-tabs-row" id="format-tabs-row">
+                        <button type="button" class="format-tab-pill active" data-format="all">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>All Video Types</span>
+                        </button>
+                        <button type="button" class="format-tab-pill" data-format="shorts">
+                            <i class="fa-brands fa-youtube" style="color:#ff0033;"></i>
+                            <span>YouTube Shorts</span>
+                            <small class="pill-badge">9:16 Vertical</small>
+                        </button>
+                        <button type="button" class="format-tab-pill" data-format="videos">
+                            <i class="fa-solid fa-display" style="color:#a855f7;"></i>
+                            <span>Long-Form Videos</span>
+                            <small class="pill-badge">16:9 Landscape</small>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modern Creator Dropzone -->
+                <div class="drop-zone creator-dropzone" id="drop-zone">
+                    <input type="file" id="file-input" accept="video/mp4,video/webm" class="hidden">
+                    <div class="dropzone-ambient-glow"></div>
+                    <div class="drop-zone-content">
+                        <div class="creator-orb-wrapper">
+                            <div class="creator-orb-ring"></div>
+                            <div class="creator-orb-core">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            </div>
+                        </div>
+                        <h3 class="creator-dropzone-heading">Drop your video or short here</h3>
+                        <p class="creator-dropzone-sub">or <span class="browse-btn creator-browse-highlight"><i class="fa-solid fa-folder-open"></i> Browse files from computer</span></p>
+                        
+                        <div class="dropzone-badge-chips">
+                            <span class="drop-chip"><i class="fa-solid fa-circle-check"></i> MP4 & WebM</span>
+                            <span class="drop-chip"><i class="fa-solid fa-bolt"></i> Up to 1GB</span>
+                            <span class="drop-chip"><i class="fa-solid fa-lock"></i> 100% Private & Ephemeral</span>
+                            <span class="drop-chip pro-chip"><i class="fa-solid fa-wand-magic-sparkles"></i> 4K / 60 FPS Engine</span>
+                        </div>
+                        <div id="vault-upload-status" class="vault-upload-pill vault-guest">
+                            <i class="fa-solid fa-clock"></i> Guest Mode: temporary analysis only — Sign in to save videos &amp; history privately
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Capabilities Grid -->
+                <div class="creator-capabilities-grid">
+                    <div class="capability-box">
+                        <div class="cap-header">
+                            <div class="cap-icon-badge hook-bg"><i class="fa-solid fa-chart-line"></i></div>
+                            <span class="cap-tag">Retention Radar</span>
+                        </div>
+                        <h4>0–5s Hook Drop-Off Curve</h4>
+                        <p>Simulates real YouTube viewer behavior in the first seconds to spot friction and visual boredom before you upload.</p>
+                    </div>
+
+                    <div class="capability-box">
+                        <div class="cap-header">
+                            <div class="cap-icon-badge thumb-bg"><i class="fa-solid fa-camera-retro"></i></div>
+                            <span class="cap-tag">Smart Thumbnails</span>
+                        </div>
+                        <h4>Frame-Accurate Video Moments</h4>
+                        <p>Automatically grabs the highest-contrast, high-expression video frames directly from your clip with 1-click HD downloads.</p>
+                    </div>
+
+                    <div class="capability-box">
+                        <div class="cap-header">
+                            <div class="cap-icon-badge audio-bg"><i class="fa-solid fa-wave-square"></i></div>
+                            <span class="cap-tag">Acoustic Pacing</span>
+                        </div>
+                        <h4>Speech Dynamics & Rhythm</h4>
+                        <p>Detects dead air silences, words-per-minute cadence, and audio energy to ensure viewers stay hooked till the end.</p>
+                    </div>
+
+                    <div class="capability-box">
+                        <div class="cap-header">
+                            <div class="cap-icon-badge feed-bg"><i class="fa-brands fa-youtube"></i></div>
+                            <span class="cap-tag">CTR Simulator</span>
+                        </div>
+                        <h4>Real YouTube Feed Simulation</h4>
+                        <p>Preview and A/B test how your video title and thumbnail will compete inside actual YouTube Mobile and Desktop feeds.</p>
+                    </div>
+                </div>
+
+                <!-- Thumbnail Analyzer Section (Foldable Studio Tool) -->
+                <div class="thumb-analyzer-section creator-thumb-studio">
+                    <div class="thumb-analyzer-toggle creator-thumb-toggle" id="thumb-analyzer-toggle">
+                        <div class="thumb-toggle-left">
+                            <div class="thumb-toggle-icon"><i class="fa-solid fa-image"></i></div>
+                            <div>
+                                <span class="thumb-toggle-title">Analyze an existing Thumbnail image?</span>
+                                <span class="thumb-toggle-desc">Get instant CTR score, attention heatmap, and title synergy</span>
+                            </div>
+                        </div>
+                        <div class="thumb-toggle-right">
+                            <span class="toggle-pill">CTR Test</span>
+                            <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                        </div>
+                    </div>
+                    <div class="thumb-analyzer-body hidden" id="thumb-analyzer-body">
+                        <p class="thumb-hint">Upload your thumbnail image to get a CTR score, heatmap simulation, and improvement suggestions.</p>
+                        <div class="thumb-upload-row">
+                            <label for="thumbnail-file-input" class="thumb-upload-btn"><i class="fa-solid fa-upload"></i> Choose Image</label>
+                            <input type="file" id="thumbnail-file-input" accept="image/jpeg,image/png,image/webp" class="hidden">
+                            <span id="thumb-file-name" class="thumb-file-name">No file selected</span>
+                        </div>
+                        <button class="analyze-thumb-btn hidden" id="analyze-thumb-btn"><i class="fa-solid fa-magnifying-glass"></i> Analyze Thumbnail</button>
+                        <div class="thumb-loading hidden" id="thumb-loading"><div class="mini-spinner"></div> Analyzing...</div>
+                        <div class="thumb-result-box hidden" id="thumb-result-box"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ═══ PROCESSING ═══ -->
+            <section class="card processing-section creator-processing-card hidden" id="processing-card">
+                <div class="processing-header">
+                    <div class="creator-processing-radar">
+                        <div class="radar-sweep"></div>
+                        <div class="radar-core"><i class="fa-brands fa-youtube"></i></div>
+                    </div>
+                    <h2>Running 16-Phase YouTube Algorithm Intelligence...</h2>
+                    <p>VeerAlyze is decoding visual frames, extracting high-CTR moments, evaluating acoustic rhythm, and predicting viewer retention.</p>
+                </div>
+
+                <!-- Live Phase Indicators -->
+                <div class="processing-phase-pipeline">
+                    <div class="phase-step active"><i class="fa-solid fa-film"></i> <span>Video Decode</span></div>
+                    <div class="phase-step"><i class="fa-solid fa-wave-square"></i> <span>Audio Energy</span></div>
+                    <div class="phase-step"><i class="fa-solid fa-chart-line"></i> <span>0-5s Hook</span></div>
+                    <div class="phase-step"><i class="fa-solid fa-camera"></i> <span>Thumbnails</span></div>
+                    <div class="phase-step"><i class="fa-brands fa-youtube"></i> <span>Feed Ranking</span></div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar-glow"></div>
+                    <div class="progress-bar-fill" id="progress-fill" style="width:10%;"></div>
+                </div>
+                <div class="progress-text" id="progress-percentage">10%</div>
+                <div class="logs-container creator-terminal">
+                    <div class="logs-header">
+                        <span><i class="fa-solid fa-terminal"></i> YouTube Algorithm Activity Stream</span>
+                        <span class="pulse-indicator">Live Engine</span>
+                    </div>
+                    <div class="logs-body" id="logs-body"></div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS DASHBOARD ═══ -->
+            <section class="results-dashboard hidden" id="results-dashboard">
+
+                <!-- LEFT COLUMN -->
+                <div class="video-column">
+                    <div class="card preview-card">
+                        <h3><i class="fa-solid fa-circle-play"></i> Video Preview</h3>
+                        <div class="video-container"><video id="video-preview" controls></video></div>
+                        <div class="file-info-bar">
+                            <span id="file-name"><i class="fa-solid fa-file-video"></i> video.mp4</span>
+                            <span id="file-size">0.0 MB</span>
+                        </div>
+                        <div id="video-vault-status" class="video-vault-status hidden"></div>
+                    </div>
+
+                    <div class="card score-widget">
+                        <div class="score-radial">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle" id="score-circle" stroke-dasharray="85,100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text x="18" y="20.35" class="percentage" id="score-text">8.5</text>
+                            </svg>
+                        </div>
+                        <div class="score-info">
+                            <h4>Overall Score</h4>
+                            <p>AI-calculated across 16 analysis dimensions.</p>
+                            <div class="potential-badge" id="potential-badge"><i class="fa-solid fa-chart-line"></i> Potential: <span id="potential-text">High</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card viral-score-widget">
+                        <h4><i class="fa-solid fa-fire"></i> Viral Score Breakdown</h4>
+                        <div class="viral-scores-grid">
+                            <div class="viral-score-item" title="Overall Viral Potential"><div class="vscore-ring"><span id="vs-overall">0</span></div><span>Overall</span></div>
+                            <div class="viral-score-item" title="Entertainment & Hook Value"><div class="vscore-ring"><span id="vs-entertainment">0</span></div><span>Entertain</span></div>
+                            <div class="viral-score-item" title="Watchability & Retention"><div class="vscore-ring"><span id="vs-watchability">0</span></div><span>Watch</span></div>
+                            <div class="viral-score-item" title="Shareability & Word of Mouth"><div class="vscore-ring"><span id="vs-shareability">0</span></div><span>Share</span></div>
+                            <div class="viral-score-item" title="Engagement Potential"><div class="vscore-ring"><span id="vs-engagement">0</span></div><span>Engage</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card algo-widget">
+                        <h4><i class="fa-solid fa-robot"></i> YT Algorithm Audit</h4>
+                        <div class="algo-stats-grid">
+                            <div class="algo-stat">
+                                <span class="stat-label">CTR Potential</span>
+                                <div class="stat-bar-container"><div class="stat-bar-fill ctr-fill" id="algo-ctr-fill" style="width:0%"></div></div>
+                                <span class="stat-val" id="algo-ctr-val">0%</span>
+                            </div>
+                            <div class="algo-stat">
+                                <span class="stat-label">Hook Strength</span>
+                                <div class="stat-bar-container"><div class="stat-bar-fill hook-fill" id="algo-hook-fill" style="width:0%"></div></div>
+                                <span class="stat-val" id="algo-hook-val">0%</span>
+                            </div>
+                            <div class="algo-stat">
+                                <span class="stat-label">Retention Risk</span>
+                                <span class="stat-badge" id="algo-retention-val">-</span>
+                            </div>
+                        </div>
+                        <p class="algo-feedback" id="algo-feedback-text"></p>
+                        <div class="algo-detail-grid" id="algo-detail-grid"></div>
+                        <div class="algo-stage-list" id="algo-stage-list"></div>
+                        <ul class="suggestions-list algo-priority-list" id="algo-priority-list"></ul>
+                    </div>
+
+                    <div class="card badge-widget">
+                        <h4><i class="fa-solid fa-masks-theater"></i> Content Intelligence</h4>
+                        <div class="badge-grid" id="content-badges-grid"></div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card quick-stats-widget">
+                        <h4><i class="fa-solid fa-gauge-high"></i> Quick Stats</h4>
+                        <div class="quick-stats-grid" id="quick-stats-grid"></div>
+                    </div>
+
+                    <div class="dashboard-actions">
+                        <button class="export-pdf-btn" id="export-pdf-btn"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+                        <div class="export-row">
+                            <button class="export-btn-sm" id="export-json-btn"><i class="fa-solid fa-file-code"></i> JSON</button>
+                            <button class="export-btn-sm" id="export-txt-btn"><i class="fa-solid fa-file-lines"></i> TXT</button>
+                            <button class="export-btn-sm" id="export-srt-btn"><i class="fa-solid fa-closed-captioning"></i> SRT</button>
+                        </div>
+                        <button class="share-btn hidden" id="share-result-btn"><i class="fa-solid fa-share-nodes"></i> Share Results</button>
+                        <button class="youtube-publish-btn hidden" id="yt-publish-btn"><i class="fa-brands fa-youtube"></i> Publish to YouTube</button>
+                        <button class="new-analysis-btn" id="new-analysis-btn"><i class="fa-solid fa-rotate-left"></i> New Analysis</button>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: 8 Tabs -->
+                <div class="results-column">
+                    <div class="tabs-nav" id="main-tabs-nav">
+                        <button class="tab-btn active" data-tab="tab-reviews"><span class="tab-icon-wrap tab-ico-review"><i class="fa-solid fa-star"></i></span><span class="tab-lbl">Review</span></button>
+                        <button class="tab-btn" data-tab="tab-deep"><span class="tab-icon-wrap tab-ico-deep"><i class="fa-solid fa-brain"></i></span><span class="tab-lbl">Deep Audit</span></button>
+                        <button class="tab-btn" data-tab="tab-seo"><span class="tab-icon-wrap tab-ico-seo"><i class="fa-solid fa-tags"></i></span><span class="tab-lbl">SEO &amp; Tags</span></button>
+                        <button class="tab-btn" data-tab="tab-growth"><span class="tab-icon-wrap tab-ico-growth"><i class="fa-solid fa-rocket"></i></span><span class="tab-lbl">Growth</span></button>
+                        <button class="tab-btn" data-tab="tab-script"><span class="tab-icon-wrap tab-ico-script"><i class="fa-solid fa-pen-nib"></i></span><span class="tab-lbl">Script</span></button>
+                        <button class="tab-btn" data-tab="tab-intel"><span class="tab-icon-wrap tab-ico-intel"><i class="fa-solid fa-chart-bar"></i></span><span class="tab-lbl">Intel</span></button>
+                        <button class="tab-btn" data-tab="tab-chat"><span class="tab-icon-wrap tab-ico-chat"><i class="fa-solid fa-comments"></i></span><span class="tab-lbl">AI Coach Chat</span></button>
+                        <button class="tab-btn" data-tab="tab-upload"><span class="tab-icon-wrap tab-ico-upload"><i class="fa-solid fa-image"></i></span><span class="tab-lbl">Thumbnails &amp; Upload</span></button>
+                    </div>
+
+                    <div class="tabs-content">
+
+                        <!-- TAB 1: REVIEW -->
+                        <div class="tab-panel active" id="tab-reviews">
+                            <div class="card panel-card">
+                                <h3>Visual Quality</h3><p class="feedback-text" id="feedback-visual"></p>
+                                <hr class="divider">
+                                <h3>Audio & Voiceover</h3><p class="feedback-text" id="feedback-audio"></p>
+                                <hr class="divider">
+                                <h3>Video Hook (First 3–10 sec)</h3><p class="feedback-text" id="feedback-hook"></p>
+                                <hr class="divider">
+                                <h3>Editing Style & Pacing</h3><p class="feedback-text" id="feedback-editing"></p>
+                                <hr class="divider">
+                                <h3 class="suggestions-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Key Improvements</h3>
+                                <ul class="suggestions-list" id="suggestions-list"></ul>
+                            </div>
+
+                            <!-- Storytelling Analysis -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-book-open"></i> Storytelling Analysis</h3>
+                                <div class="storytelling-grid" id="storytelling-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="storytelling-arc"></p>
+                            </div>
+
+                            <!-- Pacing Analysis -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-gauge"></i> Pacing Analysis</h3>
+                                <div class="pacing-badge-row">
+                                    <span class="pacing-overall-badge" id="pacing-overall">–</span>
+                                    <span style="font-size:0.85rem;color:var(--text-muted);">Overall Pace</span>
+                                </div>
+                                <div class="broll-list" id="pacing-fast-list" style="margin-top:0.75rem;"></div>
+                                <div class="broll-list" id="pacing-slow-list" style="margin-top:0.5rem;"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="pacing-recommendations"></ul>
+                            </div>
+
+                            <!-- Humor Analysis -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-face-laugh"></i> Humor Analysis</h3>
+                                <div class="hook-score-row">
+                                    <div class="hook-score-circle" id="humor-score-circle"><span id="humor-score-val">0</span><small>/100</small></div>
+                                    <div class="hook-score-info" id="humor-moments-list"></div>
+                                </div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="humor-suggestions"></ul>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: DEEP ANALYSIS -->
+                        <div class="tab-panel" id="tab-deep">
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-bolt"></i> Hook Analyzer</h3>
+                                <div class="hook-score-row">
+                                    <div class="hook-score-circle" id="hook-score-circle"><span id="hook-score-val">0</span><small>/10</small></div>
+                                    <div class="hook-score-info">
+                                        <p><strong>Hook:</strong> <span id="hook-text"></span></p>
+                                        <p><strong>Retention:</strong> <span id="hook-retention-pred"></span></p>
+                                    </div>
+                                </div>
+                                <hr class="divider">
+                                <h4><i class="fa-solid fa-lightbulb"></i> Alternative Hooks</h4>
+                                <ul class="suggestions-list" id="hook-suggestions-list"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-face-smile-wink"></i> Face Expression Analyzer</h3>
+                                <div class="face-analysis-box" id="face-analysis-box"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="face-suggestions"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-microphone-lines"></i> Voice Energy Analyzer</h3>
+                                <div class="voice-stats-row" id="voice-stats-row"></div>
+                                <div class="broll-list" style="margin-top:0.75rem;" id="monotone-sections-list"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="voice-recommendations"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-wave-square"></i> Audience Retention Map</h3>
+                                <p class="section-hint">Predicted viewer drop-off points & engagement path.</p>
+                                <div class="retention-chart-container" style="margin: 1.25rem 0; position: relative;">
+                                    <svg viewBox="0 0 800 200" id="retention-svg-chart" style="width: 100%; height: 160px; background: rgba(3, 7, 18, 0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); padding: 8px;">
+                                        <!-- Grid Lines -->
+                                        <g stroke="rgba(255,255,255,0.04)" stroke-width="1">
+                                            <line x1="0" y1="50" x2="800" y2="50"></line>
+                                            <line x1="0" y1="100" x2="800" y2="100"></line>
+                                            <line x1="0" y1="150" x2="800" y2="150"></line>
+                                            <line x1="160" y1="0" x2="160" y2="200"></line>
+                                            <line x1="320" y1="0" x2="320" y2="200"></line>
+                                            <line x1="480" y1="0" x2="480" y2="200"></line>
+                                            <line x1="640" y1="0" x2="640" y2="200"></line>
+                                        </g>
+                                        <!-- Neon Gradient definitions -->
+                                        <defs>
+                                            <linearGradient id="retention-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#2dd4bf"></stop>
+                                                <stop offset="50%" stop-color="#8b5cf6"></stop>
+                                                <stop offset="100%" stop-color="#ec4899"></stop>
+                                            </linearGradient>
+                                            <linearGradient id="retention-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.25"></stop>
+                                                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"></stop>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="" id="retention-curve-path" stroke="url(#retention-glow)" stroke-width="3" fill="none" stroke-linecap="round" style="filter: drop-shadow(0 0 6px rgba(139,92,246,0.6));"></path>
+                                        <path d="" id="retention-area-path" fill="url(#retention-fill)"></path>
+                                        <!-- Risk point markers -->
+                                        <g id="retention-markers-group"></g>
+                                    </svg>
+                                </div>
+                                <div class="retention-map" id="retention-map"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-star"></i> Highlight & Replay Moments</h3>
+                                <h4 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;">🌟 Highlight Moments</h4>
+                                <div class="broll-list" id="highlight-moments-list"></div>
+                                <hr class="divider">
+                                <h4 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;">🔄 Replay Moments</h4>
+                                <div class="broll-list" id="replay-moments-list"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-icons"></i> Meme Potential</h3>
+                                <div class="hook-score-row">
+                                    <div class="hook-score-circle" id="meme-score-circle"><span id="meme-score-val">0</span><small>/100</small></div>
+                                    <div class="broll-list" id="meme-clips-list"></div>
+                                </div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-scissors"></i> Shorts Clip Generator</h3>
+                                <p class="section-hint">Best clips from this video for YouTube Shorts.</p>
+                                <div class="shorts-clips-list" id="shorts-clips-list"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-chess"></i> Competitor Insights</h3>
+                                <p class="feedback-text" id="competitor-style"></p>
+                                <hr class="divider">
+                                <h4>Missing Elements</h4><ul class="suggestions-list" id="competitor-missing"></ul>
+                                <hr class="divider">
+                                <h4>Inspired Improvements</h4><ul class="suggestions-list" id="competitor-inspired"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-flask"></i> A/B Title Test</h3>
+                                <div class="ab-test-grid">
+                                    <div class="ab-card" id="ab-card-a"><div class="ab-label">Title A</div><p id="ab-title-a"></p></div>
+                                    <div class="ab-vs-badge">VS</div>
+                                    <div class="ab-card" id="ab-card-b"><div class="ab-label">Title B</div><p id="ab-title-b"></p></div>
+                                </div>
+                                <div class="ab-winner-box" id="ab-winner-box">
+                                    <span class="ab-winner-label">🏆 Predicted Winner:</span>
+                                    <span id="ab-winner-text"></span>
+                                </div>
+                                <p class="feedback-text" id="ab-reasoning"></p>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-mobile-screen"></i> Shorts Suitability</h3>
+                                <div class="shorts-check-row">
+                                    <div class="shorts-badge" id="shorts-badge">–</div>
+                                    <div>
+                                        <p class="feedback-text" id="shorts-reasoning"></p>
+                                        <p><strong>Recommended:</strong> <span id="shorts-duration"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: SEO -->
+                        <div class="tab-panel" id="tab-seo">
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-heading"></i> High-CTR Titles</h3>
+                                <div class="titles-container" id="seo-titles"></div>
+                            </div>
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-align-left"></i> Optimized Descriptions (4 Variations)</h3>
+                                <div class="desc-tabs-nav" id="desc-tabs-nav">
+                                    <button class="desc-tab-btn active">Option 1</button>
+                                    <button class="desc-tab-btn">Option 2</button>
+                                    <button class="desc-tab-btn">Option 3</button>
+                                    <button class="desc-tab-btn">Option 4</button>
+                                </div>
+                                <div class="desc-tabs-content">
+                                    <textarea class="seo-textarea" id="seo-description" readonly></textarea>
+                                    <button class="copy-btn secondary" id="copy-desc-btn" style="margin-top:0.75rem;width:100%;justify-content:center;font-weight:600;">
+                                        <i class="fa-solid fa-copy"></i> Copy Description
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card panel-card">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-hashtag"></i> Viral Hashtags</h3>
+                                    <span class="guide-badge" id="hashtag-limit-guide"></span>
+                                </div>
+                                <div class="tags-pill-container" id="seo-hashtags"></div>
+                                <hr class="divider">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-tags"></i> Video Tags</h3>
+                                    <span class="guide-badge" id="tag-limit-guide"></span>
+                                </div>
+                                <div class="tags-pill-container secondary" id="seo-tags"></div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: GROWTH -->
+                        <div class="tab-panel" id="tab-growth">
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-eye"></i> View Predictions</h3>
+                                <div class="prediction-grid">
+                                    <div class="pred-card worst"><i class="fa-solid fa-arrow-trend-down"></i><span class="pred-label">Worst Case</span><span class="pred-val" id="pred-worst"></span></div>
+                                    <div class="pred-card avg"><i class="fa-solid fa-minus"></i><span class="pred-label">Average</span><span class="pred-val" id="pred-avg"></span></div>
+                                    <div class="pred-card best"><i class="fa-solid fa-arrow-trend-up"></i><span class="pred-label">Best Case</span><span class="pred-val" id="pred-best"></span></div>
+                                </div>
+                                <p class="feedback-text" style="margin-top:1rem;" id="pred-reasoning"></p>
+                            </div>
+
+                            <!-- Engagement Prediction -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-thumbs-up"></i> Engagement Prediction</h3>
+                                <div class="engagement-grid" id="engagement-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="engagement-reasoning"></p>
+                            </div>
+
+                            <!-- Subscriber Growth -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-user-plus"></i> Subscriber Growth Forecast</h3>
+                                <div class="sub-growth-grid" id="sub-growth-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="sub-growth-reasoning"></p>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-calendar-check"></i> Upload Timing</h3>
+                                <div class="timing-grid">
+                                    <div class="timing-item"><i class="fa-solid fa-calendar-day"></i><span class="timing-label">Best Day</span><span class="timing-val" id="timing-day"></span></div>
+                                    <div class="timing-item"><i class="fa-solid fa-clock"></i><span class="timing-label">Best Time</span><span class="timing-val" id="timing-time"></span></div>
+                                </div>
+                                <div class="country-timing-grid" id="country-timing-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="timing-reasoning"></p>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-users"></i> Audience Prediction</h3>
+                                <div class="audience-row">
+                                    <div class="audience-primary"><span class="aud-label">Primary</span><span class="aud-val" id="aud-primary"></span></div>
+                                    <div class="audience-secondary"><span class="aud-label">Secondary</span><span class="aud-val" id="aud-secondary"></span></div>
+                                </div>
+                                <div class="tags-pill-container" id="aud-interests" style="margin-top:0.75rem;"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="aud-profile"></p>
+                            </div>
+
+                            <!-- Content Calendar -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-calendar-week"></i> AI Content Calendar</h3>
+                                <p class="section-hint" id="calendar-consistency"></p>
+                                <div class="calendar-grid" id="calendar-grid"></div>
+                            </div>
+
+                            <!-- Series Planner -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-film"></i> Series Planner</h3>
+                                <div class="series-header" id="series-title-box"></div>
+                                <div class="episode-list" id="episode-list"></div>
+                                <hr class="divider">
+                                <h4>Sequel Ideas</h4>
+                                <ul class="suggestions-list" id="sequel-ideas-list"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-seedling"></i> Channel Growth Advisor</h3>
+                                <h4>Future Video Ideas</h4>
+                                <ul class="suggestions-list" id="growth-video-ideas"></ul>
+                                <hr class="divider">
+                                <h4>Content Strategy</h4>
+                                <p class="feedback-text" id="growth-strategy"></p>
+                            </div>
+                        </div>
+
+                        <!-- TAB 5: SCRIPT & EDITING -->
+                        <div class="tab-panel" id="tab-script">
+                            <div class="card panel-card">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-microphone"></i> Transcript</h3>
+                                    <button class="copy-btn" onclick="copyRawText(document.getElementById('transcript-box').value)"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                                <textarea class="seo-textarea transcript-area" id="transcript-box" readonly></textarea>
+                            </div>
+
+                            <!-- Summary -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-file-lines"></i> Auto Summary</h3>
+                                <p class="feedback-text" id="short-summary"></p>
+                                <hr class="divider">
+                                <h4>Key Points</h4>
+                                <ul class="suggestions-list" id="key-points-list"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-list-ol"></i> Auto Chapters</h3>
+                                    <button class="copy-btn" id="copy-chapters-btn"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                                <div class="chapters-list" id="chapters-list"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-pen-nib"></i> Viral Script Rewrite</h3>
+                                    <button class="copy-btn" onclick="copyRawText(document.getElementById('script-rewrite-box').value)"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                                <textarea class="seo-textarea script-area" id="script-rewrite-box" readonly></textarea>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-hand-pointer"></i> CTA Suggestions</h3>
+                                <ul class="suggestions-list" id="cta-list"></ul>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-film"></i> B-Roll Suggestions</h3>
+                                <div class="broll-list" id="broll-list"></div>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-volume-high"></i> Sound Effects</h3>
+                                <div class="broll-list" id="sfx-list"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-music"></i> Music Suggestion</h3>
+                                <div class="music-style-card" id="music-style-card"></div>
+                            </div>
+
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-closed-captioning"></i> Subtitle Highlights</h3>
+                                <div class="tags-pill-container" id="subtitle-highlights"></div>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-clapperboard"></i> Scene Detection</h3>
+                                <div class="scene-list" id="scene-list"></div>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-key-skeleton"></i> Key Frames</h3>
+                                <div class="scene-list" id="key-frames-list"></div>
+                            </div>
+
+                            <!-- AI Improvement Score -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-chart-line"></i> AI Improvement Score</h3>
+                                <div class="improvement-score-box" id="improvement-score-box"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="improvement-changes-list"></ul>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="improvement-time"></p>
+                            </div>
+
+                            <!-- Silence Detector -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-volume-xmark"></i> Silence Detector</h3>
+                                <p class="section-hint" id="silence-estimate"></p>
+                                <div class="broll-list" id="silence-list"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="silence-verdict"></p>
+                            </div>
+                        </div>
+
+                        <!-- TAB 6: VIDEO INTEL -->
+                        <div class="tab-panel" id="tab-intel">
+
+                            <!-- Niche Detector -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-crosshairs"></i> Niche Detector</h3>
+                                <div class="niche-grid" id="niche-grid"></div>
+                                <div class="tags-pill-container" id="niche-sub-tags" style="margin-top:0.75rem;"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="niche-monetization-fit"></p>
+                            </div>
+
+                            <!-- Monetization Score -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-dollar-sign"></i> Monetization Score</h3>
+                                <div class="monetization-grid" id="monetization-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="monetization-reasoning"></p>
+                            </div>
+
+                            <!-- Sponsor Score -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-handshake"></i> Sponsor Opportunity Score</h3>
+                                <div class="hook-score-row">
+                                    <div class="hook-score-circle" id="sponsor-score-circle"><span id="sponsor-score-val">0</span><small>/100</small></div>
+                                    <div class="hook-score-info">
+                                        <p><strong>Brand Friendliness:</strong> <span id="sponsor-friendly"></span></p>
+                                        <p><strong>Potential Brands:</strong></p>
+                                        <div class="tags-pill-container" id="potential-brands" style="margin-top:0.25rem;"></div>
+                                    </div>
+                                </div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="sponsor-reasoning"></p>
+                            </div>
+
+                            <!-- Copyright Risk -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-shield-halved"></i> Copyright Risk Detector</h3>
+                                <div class="risk-grid" id="copyright-grid"></div>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="copyright-verdict"></p>
+                            </div>
+
+                            <!-- Community Guideline -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-flag"></i> Community Guideline Risk</h3>
+                                <div class="cg-risk-box" id="cg-risk-box"></div>
+                                <ul class="suggestions-list" id="cg-concerns-list" style="margin-top:0.75rem;"></ul>
+                                <p class="feedback-text" style="margin-top:0.75rem;" id="cg-verdict"></p>
+                            </div>
+
+                            <!-- Visual Quality Detail -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-camera"></i> Visual Quality Detailed</h3>
+                                <div class="visual-quality-grid" id="visual-quality-grid"></div>
+                                <hr class="divider">
+                                <h4><i class="fa-solid fa-video"></i> Camera Movement</h4>
+                                <p class="feedback-text" id="camera-stability"></p>
+                                <div class="broll-list" style="margin-top:0.5rem;" id="camera-movements-list"></div>
+                                <ul class="suggestions-list" style="margin-top:0.5rem;" id="camera-recommendations"></ul>
+                                <hr class="divider">
+                                <h4><i class="fa-solid fa-tree-city"></i> Background Analysis</h4>
+                                <div class="broll-list" id="background-distractions-list"></div>
+                                <p class="feedback-text" style="margin-top:0.5rem;" id="background-suggestions"></p>
+                            </div>
+
+                            <!-- Editing Style -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-sliders"></i> Editing Style Analyzer</h3>
+                                <div class="editing-style-box" id="editing-style-box"></div>
+                                <div class="tags-pill-container" id="editing-characteristics" style="margin-top:0.75rem;"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="editing-alternatives"></ul>
+                            </div>
+
+                            <!-- Similar Creators -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-people-arrows"></i> Similar Creator Analysis</h3>
+                                <div class="creators-list" id="creators-list"></div>
+                                <hr class="divider">
+                                <h4>Your Differentiator</h4>
+                                <p class="feedback-text" id="creator-differentiator"></p>
+                                <h4 style="margin-top:0.5rem;">Competitive Edge</h4>
+                                <p class="feedback-text" id="creator-edge"></p>
+                            </div>
+
+                            <!-- Trending & Future -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-arrow-trend-up"></i> Trending Topic Analysis</h3>
+                                <div class="tags-pill-container" id="matching-trends" style="margin-bottom:0.75rem;"></div>
+                                <ul class="suggestions-list" id="trend-opportunities"></ul>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-crystal-ball"></i> Future Trend Prediction</h3>
+                                <p class="section-hint" id="trend-timeframe"></p>
+                                <div class="tags-pill-container" id="upcoming-topics" style="margin-bottom:0.75rem;"></div>
+                                <ul class="suggestions-list" id="future-content-ideas"></ul>
+                            </div>
+
+                            <!-- Audio Quality Detailed -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-headphones"></i> Audio Quality Report</h3>
+                                <div class="audio-quality-grid" id="audio-quality-grid"></div>
+                                <ul class="suggestions-list" style="margin-top:0.75rem;" id="audio-recommendations"></ul>
+                            </div>
+                        </div>
+
+                        <!-- TAB 7: AI CHAT -->
+                        <div class="tab-panel" id="tab-chat">
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-robot"></i> AI Video Coach Report</h3>
+                                <div class="coach-assessment-box" id="coach-assessment-box"></div>
+                                <hr class="divider">
+                                <h4>Top Mistakes (Explained Simply)</h4>
+                                <ul class="suggestions-list" id="coach-mistakes-list"></ul>
+                                <hr class="divider">
+                                <h4>Step-by-Step Improvement Plan</h4>
+                                <div class="improvement-plan-list" id="improvement-plan-list"></div>
+                                <div class="coach-encouragement" id="coach-encouragement"></div>
+                            </div>
+
+                            <!-- Chat Widget -->
+                            <div class="card panel-card chat-card">
+                                <h3><i class="fa-solid fa-comments"></i> Chat With Your Video</h3>
+                                <p class="section-hint">Ask anything about your video. Get AI-powered, timestamp-based answers.</p>
+                                <div class="chat-suggestions-row">
+                                    <button class="chat-suggest-btn" data-msg="Why did this video perform poorly?">Why poor performance?</button>
+                                    <button class="chat-suggest-btn" data-msg="How can I increase watch time?">Increase watch time?</button>
+                                    <button class="chat-suggest-btn" data-msg="Which part should I cut?">What to cut?</button>
+                                    <button class="chat-suggest-btn" data-msg="Which part is most engaging?">Most engaging part?</button>
+                                    <button class="chat-suggest-btn" data-msg="What should I upload next?">What to upload next?</button>
+                                    <button class="chat-suggest-btn" data-msg="Give me a complete improvement plan.">Full improvement plan</button>
+                                </div>
+                                <div class="chat-messages" id="chat-messages">
+                                    <div class="chat-msg ai-msg">
+                                        <div class="chat-avatar"><i class="fa-solid fa-robot"></i></div>
+                                        <div class="chat-bubble">Hi! I've analyzed your video. Ask me anything about it — performance, editing, growth strategies, or specific timestamps! 🎬</div>
+                                    </div>
+                                </div>
+                                <div class="chat-input-row">
+                                    <input type="text" class="chat-input" id="chat-input" placeholder="Ask about your video..." maxlength="500">
+                                    <button class="chat-send-btn" id="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- AI Content Advisor -->
+                            <div class="card panel-card">
+                                <h3><i class="fa-solid fa-lightbulb"></i> AI Content Advisor</h3>
+                                <p class="section-hint">Ask strategic questions about growing your channel.</p>
+                                <div class="advisor-quick-qa" id="advisor-quick-qa">
+                                    <!-- Filled from aiVideoCoach data -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 8: CHANNEL -->
+                        <div class="tab-panel" id="tab-channel">
+                            <div class="card panel-card channel-connect-card" id="channel-connect-card">
+                                <div class="channel-connect-copy">
+                                    <h3><i class="fa-brands fa-youtube"></i> YouTube Account</h3>
+                                    <p class="section-hint">Link your channel to see real videos, Shorts, stats, and channel-level AI advice.</p>
+                                </div>
+                                <div class="channel-connect-actions">
+                                    <button class="new-analysis-btn download-accent" id="channel-link-btn"><i class="fa-brands fa-youtube"></i> Link Account</button>
+                                    <button class="new-analysis-btn" id="channel-refresh-btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                                    <button class="new-analysis-btn" id="channel-disconnect-btn"><i class="fa-solid fa-link-slash"></i> Disconnect</button>
+                                </div>
+                                <p class="channel-status-text" id="channel-status-text">Not linked yet.</p>
+                            </div>
+
+                            <div class="card panel-card channel-summary-card hidden" id="channel-summary-card">
+                                <div class="channel-hero-row">
+                                    <img class="channel-avatar" id="channel-avatar" src="" alt="Channel avatar">
+                                    <div class="channel-hero-info">
+                                        <h3 id="channel-title">Your Channel</h3>
+                                        <p id="channel-description"></p>
+                                        <a id="channel-public-link" href="#" target="_blank" class="channel-public-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Channel</a>
+                                    </div>
+                                </div>
+                                <div class="channel-metrics-grid" id="channel-metrics-grid"></div>
+                                <div class="channel-insight-strip" id="channel-insight-strip"></div>
+                            </div>
+
+                            <div class="card panel-card hidden" id="channel-videos-card">
+                                <div class="card-title-bar">
+                                    <h3><i class="fa-solid fa-video"></i> Videos & Shorts</h3>
+                                    <span class="guide-badge" id="channel-fetch-count"></span>
+                                </div>
+                                <div class="channel-videos-list" id="channel-videos-list"></div>
+                            </div>
+
+                            <div class="card panel-card chat-card hidden" id="channel-chat-card">
+                                <h3><i class="fa-solid fa-comments"></i> Chat With Your Channel</h3>
+                                <p class="section-hint">Ask about your real channel data, best videos, weak videos, Shorts strategy, and upload plan.</p>
+                                <div class="chat-suggestions-row channel-suggestions-row">
+                                    <button class="channel-chat-suggest-btn" data-msg="Mere channel ki sabse badi weakness kya hai?">Main weakness?</button>
+                                    <button class="channel-chat-suggest-btn" data-msg="Kaunse videos/shorts best perform kar rahe hain aur kyu?">Best performers?</button>
+                                    <button class="channel-chat-suggest-btn" data-msg="Next 10 video ideas do mere channel ke data ke hisab se.">Next ideas</button>
+                                    <button class="channel-chat-suggest-btn" data-msg="Mere channel ke liye 30 day growth plan banao.">30 day plan</button>
+                                </div>
+                                <div class="chat-messages" id="channel-chat-messages">
+                                    <div class="chat-msg ai-msg">
+                                        <div class="chat-avatar"><i class="fa-solid fa-robot"></i></div>
+                                        <div class="chat-bubble">Channel link hone ke baad main real stats ke basis par answer dunga.</div>
+                                    </div>
+                                </div>
+                                <div class="chat-input-row">
+                                    <input type="text" class="chat-input" id="channel-chat-input" placeholder="Ask about your channel..." maxlength="500">
+                                    <button class="chat-send-btn" id="channel-chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 9: UPLOAD STRATEGY & SMART THUMBNAIL STUDIO -->
+                        <div class="tab-panel" id="tab-upload">
+                            <div class="card panel-card smart-thumb-card" style="margin-bottom:1.5rem;">
+                                <div class="smart-thumb-header">
+                                    <div>
+                                        <div class="smart-thumb-badge"><i class="fa-solid fa-bolt"></i> HIGH-CTR THUMBNAIL SUITE</div>
+                                        <h3 style="margin-top:0.35rem;"><i class="fa-solid fa-clapperboard"></i> Best Video Moments (Real Video Freeze-Frames)</h3>
+                                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.25rem;">
+                                            VeerAlyze extracts authentic high-CTR freeze-frame moments directly from your video/short — 100% genuine content for maximum impressions &amp; views.
+                                        </p>
+                                    </div>
+                                    <div class="thumb-ctr-meter" id="thumb-ctr-indicator">
+                                        <span class="thumb-ctr-score-val" id="thumb-ctr-badge-val">96%</span>
+                                        <span class="thumb-ctr-score-lbl">CTR Potential</span>
+                                    </div>
+                                </div>
+
+                                <!-- MAIN HERO THUMBNAIL PREVIEW -->
+                                <div class="thumbnail-preview-wrapper" id="thumbnail-wrapper" style="margin-bottom:1rem;">
+                                    <img id="thumbnail-img" src="" alt="Active Thumbnail" style="width:100%;border-radius:10px;display:block;">
+
+                                    <!-- Top Overlay Badges on Hero -->
+                                    <div class="thumb-overlay-top-tags">
+                                        <span id="thumb-source-badge" class="thumb-tag-badge tag-recommended"><i class="fa-solid fa-crown"></i> Best Video Moment</span>
+                                        <span id="thumb-time-pill" class="thumb-tag-badge tag-timestamp"><i class="fa-solid fa-clock"></i> 0:14</span>
+                                    </div>
+
+                                    <!-- FLOATING QUICK DOWNLOAD BUTTON ON THUMBNAIL -->
+                                    <button type="button" id="thumb-hero-dl-btn" class="thumb-hero-quick-dl-btn" title="Download this Frame in High Definition">
+                                        <i class="fa-solid fa-download"></i> <span>Download HD</span>
+                                    </button>
+
+                                    <!-- Dynamic Viral Text Overlay (Toggled) -->
+                                    <div id="thumb-text-overlay" class="thumb-live-text-overlay hidden">
+                                        <span class="thumb-text-sticker" id="thumb-overlay-text"></span>
+                                    </div>
+
+                                    <!-- YouTube Mobile Safe Zone Overlay (Toggled) -->
+                                    <div id="thumb-safe-zone" class="thumb-safe-zone-overlay hidden">
+                                        <div class="yt-safe-header-guide"><i class="fa-brands fa-youtube"></i> Mobile Feed Safe Area</div>
+                                        <div class="yt-safe-timestamp-badge">0:45</div>
+                                        <div class="yt-safe-badge-note">⚠️ YouTube Mobile Timestamp Area</div>
+                                    </div>
+
+                                    <!-- Rule of Thirds Grid Guide (Toggled) -->
+                                    <div id="thumb-grid-guide" class="thumb-grid-guide-layer hidden">
+                                        <div class="grid-line grid-v-1"></div>
+                                        <div class="grid-line grid-v-2"></div>
+                                        <div class="grid-line grid-h-1"></div>
+                                        <div class="grid-line grid-h-2"></div>
+                                    </div>
+                                </div>
+
+                                <!-- INTERACTIVE TOGGLE TOOLBAR -->
+                                <div class="thumb-toolbar">
+                                    <div class="thumb-toolbar-toggles">
+                                        <button type="button" class="thumb-tool-btn" id="toggle-thumb-text-btn">
+                                            <i class="fa-solid fa-font"></i> Viral Text Overlay
+                                        </button>
+                                        <button type="button" class="thumb-tool-btn" id="toggle-safe-zone-btn">
+                                            <i class="fa-brands fa-youtube"></i> Mobile Safe Zone
+                                        </button>
+                                        <button type="button" class="thumb-tool-btn" id="toggle-grid-guide-btn">
+                                            <i class="fa-solid fa-table-cells"></i> Rule of Thirds Grid
+                                        </button>
+                                    </div>
+                                    <div class="thumb-aspect-tag" id="thumb-aspect-display">16:9 HD</div>
+                                </div>
+
+                                <!-- WHY THIS MOMENT WINS (CTR COACHING) -->
+                                <div class="thumb-insight-card" id="thumb-insight-box">
+                                    <div class="insight-header">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                        <strong>Why This Moment Converts Impressions into Views:</strong>
+                                    </div>
+                                    <p class="insight-desc" id="thumb-insight-text">Direct eye-contact and high emotional tension create irresistible curiosity.</p>
+                                    <div class="insight-pill-row">
+                                        <span class="insight-pill" id="thumb-hook-pill"><i class="fa-solid fa-crosshairs"></i> <span id="thumb-hook-val">Contextual Hook</span></span>
+                                        <span class="insight-pill text-rec" id="thumb-text-rec-pill"><i class="fa-solid fa-quote-left"></i> Suggested Text: <strong id="thumb-suggested-text-lbl">Auto-Tailored to Video</strong></span>
+                                        <span class="insight-pill placement-rec" id="thumb-placement-pill"><i class="fa-solid fa-up-down-left-right"></i> <span id="thumb-placement-lbl">Auto Smart Placement</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- CANDIDATES REEL -->
+                                <div class="thumb-candidates-wrapper">
+                                    <div class="candidates-heading-bar">
+                                        <h4><i class="fa-solid fa-images"></i> Best Video Moments (Choose the Highest CTR)</h4>
+                                        <span class="candidates-count" id="thumb-candidates-count">4 Options</span>
+                                    </div>
+                                    <div class="thumb-candidates-grid" id="thumb-candidates-container">
+                                        <!-- Injected via JavaScript -->
+                                    </div>
+                                </div>
+
+                                <!-- CUSTOM MOMENT EXTRACTOR -->
+                                <div class="thumb-custom-grabber-card">
+                                    <div class="grabber-info">
+                                        <div class="grabber-title"><i class="fa-solid fa-stopwatch"></i> Want another moment from your video?</div>
+                                        <div class="grabber-desc">Enter any timestamp (e.g. 0:18 or 1:05) to grab an ultra-sharp freeze frame.</div>
+                                    </div>
+                                    <div class="grabber-input-group">
+                                        <input type="text" id="custom-frame-input" placeholder="e.g. 0:15" maxlength="8">
+                                        <button type="button" id="custom-frame-btn" class="custom-grab-btn"><i class="fa-solid fa-camera"></i> Grab Frame</button>
+                                    </div>
+                                </div>
+
+                                <!-- DOWNLOAD ACTIONS -->
+                                <div class="thumb-actions-grid">
+                                    <a id="thumbnail-download-link" href="" class="new-analysis-btn thumb-btn-primary">
+                                        <i class="fa-solid fa-download"></i> Download Clean HD
+                                    </a>
+                                    <button type="button" id="thumb-download-overlay-btn" class="new-analysis-btn thumb-btn-accent">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Download with Viral Text
+                                    </button>
+                                    <button type="button" id="thumb-download-all-btn" class="new-analysis-btn thumb-btn-all">
+                                        <i class="fa-solid fa-layer-group"></i> Download All Moments
+                                    </button>
+                                    <a id="thumbnail-external-link" href="" target="_blank" class="new-analysis-btn thumb-btn-secondary">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Full Resolution
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- YOUTUBE LIVE FEED SIMULATOR -->
+                            <div class="card panel-card yt-feed-sim-card">
+                                <div class="sim-header">
+                                    <div class="sim-title-group">
+                                        <span class="sim-badge"><i class="fa-brands fa-youtube"></i> REAL-WORLD FEED PREVIEW</span>
+                                        <h3 style="margin-top:0.35rem;"><i class="fa-solid fa-mobile-screen-button"></i> YouTube Feed Simulator</h3>
+                                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.25rem;">Preview how your thumbnail and title will look in real YouTube Home, Browse, and Mobile feeds.</p>
+                                    </div>
+                                    <div class="sim-device-toggle">
+                                        <button type="button" class="sim-toggle-btn active" id="sim-view-mobile"><i class="fa-solid fa-mobile-screen"></i> Mobile Feed</button>
+                                        <button type="button" class="sim-toggle-btn" id="sim-view-desktop"><i class="fa-solid fa-desktop"></i> Desktop Feed</button>
+                                    </div>
+                                </div>
+
+                                <div class="yt-mock-container" id="yt-mock-container">
+                                    <div class="yt-mock-card mobile-mode" id="yt-mock-card">
+                                        <div class="mock-thumb-box">
+                                            <img id="mock-thumb-img" src="" alt="Feed Thumbnail">
+                                            <span class="mock-duration-badge" id="mock-duration">0:45</span>
+                                        </div>
+                                        <div class="mock-details-row">
+                                            <div class="mock-avatar">
+                                                <i class="fa-solid fa-user"></i>
+                                            </div>
+                                            <div class="mock-info">
+                                                <h4 class="mock-title" id="mock-title">How To 10X Your YouTube Channel Growth</h4>
+                                                <div class="mock-meta">
+                                                    <span class="mock-channel" id="mock-channel">Creator Channel <i class="fa-solid fa-circle-check"></i></span>
+                                                    <span class="mock-stats">285K views • 2 hours ago</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TITLE-THUMBNAIL SYNERGY & VIRAL FLYWHEEL -->
+                            <div class="card panel-card viral-reach-card">
+                                <div class="reach-card-header">
+                                    <span class="reach-badge"><i class="fa-solid fa-chart-line"></i> ALGORITHM FLYWHEEL ENGINE</span>
+                                    <h3 style="margin-top:0.35rem;"><i class="fa-solid fa-bolt"></i> Title &amp; Thumbnail Synergy &amp; 24-Hour Velocity</h3>
+                                    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;">The YouTube algorithm matches your thumbnail CTR with watch retention to determine browse feed push.</p>
+                                </div>
+
+                                <div class="synergy-stats-row">
+                                    <div class="synergy-stat-box">
+                                        <span class="synergy-stat-val" id="synergy-score-val">95/100</span>
+                                        <span class="synergy-stat-lbl">Curiosity Gap</span>
+                                    </div>
+                                    <div class="synergy-stat-box">
+                                        <span class="synergy-stat-val" id="browse-push-val">88%</span>
+                                        <span class="synergy-stat-lbl">Browse Push Probability</span>
+                                    </div>
+                                    <div class="synergy-stat-box">
+                                        <span class="synergy-stat-val" id="suggested-fit-val">82%</span>
+                                        <span class="synergy-stat-lbl">Suggested Video Fit</span>
+                                    </div>
+                                </div>
+
+                                <div class="synergy-insight-box">
+                                    <h4><i class="fa-solid fa-link"></i> Title &amp; Thumbnail Pairing Verdict:</h4>
+                                    <p id="synergy-verdict-text">Strong curiosity loop: thumbnail creates visual intrigue while title gives emotional context.</p>
+                                    <div class="best-paired-title-box">
+                                        <span class="paired-lbl">Recommended Title for this Thumbnail:</span>
+                                        <div class="paired-title" id="synergy-paired-title">"THE SECRET THAT CHANGED EVERYTHING (Don't Miss This!)"</div>
+                                    </div>
+                                </div>
+
+                                <!-- 24-HOUR LAUNCH PLAYBOOK -->
+                                <div class="launch-playbook-box">
+                                    <h4><i class="fa-solid fa-rocket"></i> First 24-Hours Algorithm Launch Playbook</h4>
+                                    <div class="playbook-items" id="playbook-items-container">
+                                        <div class="playbook-item">
+                                            <div class="pb-icon"><i class="fa-solid fa-thumbtack"></i></div>
+                                            <div class="pb-content">
+                                                <span class="pb-title">Pin this High-Engagement Question in Comments:</span>
+                                                <p class="pb-desc" id="pb-pinned-question">"What was the most surprising moment for you? Drop your timestamp below 👇"</p>
+                                            </div>
+                                        </div>
+                                        <div class="playbook-item">
+                                            <div class="pb-icon"><i class="fa-solid fa-users-viewfinder"></i></div>
+                                            <div class="pb-content">
+                                                <span class="pb-title">Community Post Seed Teaser:</span>
+                                                <p class="pb-desc" id="pb-community-post">"New video is LIVE! Watch the first 30 seconds to see the insane reveal..."</p>
+                                            </div>
+                                        </div>
+                                        <div class="playbook-item">
+                                            <div class="pb-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                                            <div class="pb-content">
+                                                <span class="pb-title">Algorithm Velocity Rule:</span>
+                                                <p class="pb-desc" id="pb-velocity-rule">Reply to the first 25 comments within 45 minutes to spike early engagement signals and trigger YouTube browse distribution.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- RETENTION DROPOFF CURES -->
+                                <div class="retention-cures-box">
+                                    <h4><i class="fa-solid fa-shield-halved"></i> Audience Drop-Off Defense (Retention Boosters)</h4>
+                                    <div class="retention-cures-list" id="retention-cures-container">
+                                        <!-- Injected via JS -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card panel-card">
+                                <div class="strategy-row">
+                                    <div class="strategy-col"><h4><i class="fa-solid fa-clock"></i> Best Time</h4><p id="strategy-time"></p></div>
+                                    <div class="strategy-col"><h4><i class="fa-solid fa-users"></i> Audience</h4><p id="strategy-audience"></p></div>
+                                </div>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-image"></i> Thumbnail Concept</h3>
+                                <div class="thumbnail-concept-box"><p id="strategy-thumbnail"></p></div>
+                                <hr class="divider">
+                                <h3><i class="fa-solid fa-list-check"></i> Upload Checklist</h3>
+                                <ul class="checklist" id="strategy-steps"></ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Bottom Creator Report Action Dock -->
+                <div class="results-header-banner results-footer-dock">
+                    <div class="results-header-left">
+                        <div class="results-report-tag">
+                            <span class="yt-pill-red"><i class="fa-brands fa-youtube"></i> YouTube Audit</span>
+                            <span class="badge-dot">•</span>
+                            <span class="report-status-text"><i class="fa-solid fa-circle-check"></i> 16 Dimensions Analyzed</span>
+                        </div>
+                        <div class="results-footer-title-row">
+                            <h2 class="results-headline-title" id="results-headline-title">Creator Intelligence Report</h2>
+                            <div class="results-meta-chips">
+                                <span class="res-meta-chip"><i class="fa-solid fa-file-video"></i> <span id="res-meta-filename">video.mp4</span></span>
+                                <span class="res-meta-chip"><i class="fa-solid fa-hard-drive"></i> <span id="res-meta-size">0.0 MB</span></span>
+                                <span class="res-meta-chip glow-chip"><i class="fa-solid fa-bolt"></i> <span id="res-meta-potential">High Viral Reach</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="results-header-actions">
+                        <button type="button" class="creator-action-btn primary-yt-action hidden" id="top-yt-publish-btn"><i class="fa-brands fa-youtube"></i> Publish to YouTube</button>
+                        <button type="button" class="creator-action-btn secondary-action" id="top-export-pdf-btn"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+                        <button type="button" class="creator-action-btn secondary-action hidden" id="top-share-btn"><i class="fa-solid fa-share-nodes"></i> Share</button>
+                        <button type="button" class="creator-action-btn new-test-action" id="top-new-analysis-btn"><i class="fa-solid fa-rotate-left"></i> Analyze Another</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="app-footer-content">
+                <span>&copy; 2026 <strong>VeerAlyze</strong> Studio Pro &bull; AI YouTube Intelligence</span>
+                <div class="app-footer-links">
+                    <a href="/support.html"><i class="fa-solid fa-shield-halved"></i> Help &amp; Vault Guide</a>
+                    <span class="dot">&bull;</span>
+                    <button type="button" class="footer-link-btn" id="open-shortcuts-modal-btn"><i class="fa-solid fa-keyboard"></i> Shortcuts</button>
+                    <span class="dot">&bull;</span>
+                    <a href="/terms.html">Terms of Service</a>
+                    <span class="dot">&bull;</span>
+                    <a href="/privacy.html">Privacy Policy</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div class="toast hidden" id="toast"><i class="fa-solid fa-circle-check"></i> Copied!</div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  AI EDIT STUDIO MODAL                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="studio-overlay hidden" id="studio-overlay"></div>
+    <div class="studio-modal hidden" id="studio-modal">
+
+        <!-- Studio Sidebar -->
+        <aside class="studio-sidebar">
+            <div class="studio-logo">
+                <div class="studio-logo-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div>
+                    <div class="studio-logo-name">VEERALYZE</div>
+                </div>
+            </div>
+            <nav class="studio-nav">
+                <button class="studio-nav-btn active" data-studio-tab="studio-home"><i class="fa-solid fa-chart-line"></i> Analyze</button>
+                <button class="studio-nav-btn" data-studio-tab="studio-ideas"><i class="fa-solid fa-lightbulb"></i> Ideas</button>
+                <button class="studio-nav-btn studio-active-nav" data-studio-tab="studio-edit"><i class="fa-solid fa-wand-magic-sparkles"></i> Studio</button>
+                <button class="studio-nav-btn" data-studio-tab="studio-optimize"><i class="fa-solid fa-bolt"></i> Optimize</button>
+                <button class="studio-nav-btn" data-studio-tab="studio-resources"><i class="fa-solid fa-folder"></i> Resources</button>
+            </nav>
+            <div class="studio-credits-box">
+                <div class="studio-credits-header"><i class="fa-solid fa-bolt"></i> Studio Credits</div>
+                <div class="studio-credits-row" style="display:flex; align-items:baseline; gap:6px; margin-bottom:0.5rem;">
+                    <i class="fa-solid fa-bolt" style="color:#fbbf24; font-size:1rem; margin-right:2px;"></i>
+                    <span class="studio-credits-val" id="studio-credits-val" style="font-size:1.5rem; font-weight:900; color:white; line-height:1;">20</span>
+                    <span class="studio-credits-label" style="font-size:0.75rem; color:rgba(255,255,255,0.35);">/ 20 credits left</span>
+                </div>
+                <div class="studio-credits-bar"><div class="studio-credits-fill" id="studio-credits-fill"></div></div>
+            </div>
+            <div class="studio-user-row" style="display:flex; align-items:center; width:100%;">
+                <div class="studio-user-avatar">VZ</div>
+                <div class="studio-user-info">
+                    <span class="studio-user-name">Veeralyzw</span>
+                    <span class="studio-user-badge">Pro</span>
+                </div>
+                <i class="fa-solid fa-chevron-down" style="margin-left: auto; font-size: 0.7rem; color: rgba(255,255,255,0.35);"></i>
+            </div>
+        </aside>
+
+        <!-- Studio Main -->
+        <div class="studio-main">
+
+            <!-- Studio Header -->
+            <div class="studio-header">
+                <div class="studio-header-left">
+                    <h2 class="studio-title">AI EDIT <span>STUDIO</span><span class="studio-title-star">✦</span></h2>
+                    <p class="studio-subtitle">Describe. Generate. Wow.</p>
+                </div>
+                <div class="studio-header-right">
+                    <button class="studio-inspiration-btn" id="studio-inspiration-btn"><i class="fa-solid fa-lightbulb"></i> Inspiration</button>
+                    <div class="studio-credits-pill">
+                        <i class="fa-solid fa-bolt" style="color:#fbbf24;"></i>
+                        <span id="studio-credits-pill-val">20</span>
+                        <span class="studio-add-credits-btn">+</span>
+                    </div>
+                    <button class="studio-close-btn" id="studio-close-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Studio Body -->
+            <div class="studio-body">
+
+                <!-- Left Panel: Prompt + Examples + How it works -->
+                <div class="studio-left-panel">
+
+                    <!-- Tab panels -->
+                    <div class="studio-tab-panels">
+
+                        <!-- HOME / MAIN -->
+                        <div class="studio-tab-panel active" id="studio-home">
+                            <div class="studio-prompt-section">
+                                <p class="studio-section-label">WHAT DO YOU WANT TO CREATE?</p>
+                                <div class="studio-prompt-box">
+                                    <div class="studio-prompt-sparkle"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                    <textarea class="studio-prompt-textarea" id="studio-prompt-textarea" placeholder="I want a powerful motivational short with fast cuts, glitch effects, beat sync and strong text animations."></textarea>
+                                    <div class="studio-prompt-actions" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                        <button class="studio-voice-btn" id="studio-voice-btn" title="Voice input"><i class="fa-solid fa-microphone"></i></button>
+                                        <button class="studio-generate-btn" id="studio-generate-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="studio-examples-section">
+                                <div class="studio-examples-header">
+                                    <span class="studio-section-label">TRY THESE EXAMPLES</span>
+                                    <button class="studio-refresh-examples" id="studio-refresh-examples"><i class="fa-solid fa-rotate"></i></button>
+                                </div>
+                                <div class="studio-examples-grid" id="studio-examples-grid">
+                                    <button class="studio-example-chip" data-prompt="Cinematic travel edit with drone shots, color graded warm tones, slow motion moments and epic music"><i class="fa-solid fa-film"></i> Cinematic travel edit</button>
+                                    <button class="studio-example-chip" data-prompt="Gaming highlight edit with reaction cuts, fast pace, epic sound effects and trending meme overlays"><i class="fa-solid fa-gamepad"></i> Gaming highlight edit</button>
+                                    <button class="studio-example-chip" data-prompt="Calm aesthetic edit with gentle transitions, soft music, pastel color grade and minimal text"><i class="fa-solid fa-leaf"></i> Calm aesthetic edit</button>
+                                    <button class="studio-example-chip" data-prompt="Funny meme edit with zooms, sound effects, reaction cuts and viral meme formats"><i class="fa-solid fa-face-laugh"></i> Funny meme edit</button>
+                                </div>
+                            </div>
+
+                            <div class="studio-how-it-works">
+                                <p class="studio-section-label">HOW IT WORKS</p>
+                                <div class="studio-steps-row">
+                                    <div class="studio-step">
+                                        <div class="studio-step-icon"><i class="fa-solid fa-pen"></i></div>
+                                        <div class="studio-step-num">1. Describe</div>
+                                        <div class="studio-step-sub">Tell us what you imagine</div>
+                                    </div>
+                                    <div class="studio-step-line"></div>
+                                    <div class="studio-step">
+                                        <div class="studio-step-icon"><i class="fa-solid fa-list-check"></i></div>
+                                        <div class="studio-step-num">2. AI Plan</div>
+                                        <div class="studio-step-sub">AI creates the perfect plan</div>
+                                    </div>
+                                    <div class="studio-step-line"></div>
+                                    <div class="studio-step studio-step-active">
+                                        <div class="studio-step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                        <div class="studio-step-num">3. Magic Happens</div>
+                                        <div class="studio-step-sub">We edit with effects, transitions &amp; more</div>
+                                    </div>
+                                    <div class="studio-step-line"></div>
+                                    <div class="studio-step">
+                                        <div class="studio-step-icon"><i class="fa-solid fa-eye"></i></div>
+                                        <div class="studio-step-num">4. Preview</div>
+                                        <div class="studio-step-sub">Watch your edit come alive</div>
+                                    </div>
+                                    <div class="studio-step-line"></div>
+                                    <div class="studio-step">
+                                        <div class="studio-step-icon"><i class="fa-solid fa-share-from-square"></i></div>
+                                        <div class="studio-step-num">5. Export</div>
+                                        <div class="studio-step-sub">Download and share anywhere</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- IDEAS TAB -->
+                        <div class="studio-tab-panel" id="studio-ideas">
+                            <div class="studio-ideas-content">
+                                <h3 class="studio-ideas-title"><i class="fa-solid fa-lightbulb"></i> Edit Ideas</h3>
+                                <p class="studio-ideas-sub">Based on your video analysis, here are AI-recommended edit styles:</p>
+                                <div class="studio-ideas-grid" id="studio-ideas-grid"></div>
+                            </div>
+                        </div>
+
+                        <!-- OPTIMIZE TAB -->
+                        <div class="studio-tab-panel" id="studio-optimize">
+                            <div class="studio-optimize-content">
+                                <h3 class="studio-ideas-title"><i class="fa-solid fa-bolt"></i> Optimization Tips</h3>
+                                <div class="studio-optimize-list" id="studio-optimize-list"></div>
+                            </div>
+                        </div>
+
+                        <!-- RESOURCES TAB -->
+                        <div class="studio-tab-panel" id="studio-resources">
+                            <div class="studio-resources-content">
+                                <h3 class="studio-ideas-title"><i class="fa-solid fa-folder"></i> Resources</h3>
+                                <div class="studio-resources-grid">
+                                    <a class="studio-resource-card" href="https://www.capcut.com" target="_blank"><i class="fa-solid fa-scissors"></i><span>CapCut</span></a>
+                                    <a class="studio-resource-card" href="https://www.adobe.com/products/premiere.html" target="_blank"><i class="fa-solid fa-film"></i><span>Premiere Pro</span></a>
+                                    <a class="studio-resource-card" href="https://www.davinciresolve.com" target="_blank"><i class="fa-solid fa-palette"></i><span>DaVinci Resolve</span></a>
+                                    <a class="studio-resource-card" href="https://www.epidemicsound.com" target="_blank"><i class="fa-solid fa-music"></i><span>Epidemic Sound</span></a>
+                                    <a class="studio-resource-card" href="https://pixabay.com/music" target="_blank"><i class="fa-solid fa-headphones"></i><span>Free Music</span></a>
+                                    <a class="studio-resource-card" href="https://www.pexels.com/videos" target="_blank"><i class="fa-solid fa-video"></i><span>Free B-Roll</span></a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right Panel: AI Orbit + Result -->
+                <div class="studio-right-panel">
+                    <div class="studio-right-inner" id="studio-right-inner">
+
+                        <!-- Idle: Orbit Animation -->
+                        <div class="studio-orbit-container" id="studio-orbit-container">
+                            <div class="studio-orbit-wrap">
+                                 <div class="studio-orbit-ring studio-orbit-ring-1">
+                                     <div class="studio-orbit-node" style="--a:315deg">
+                                         <div class="studio-orbit-node-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                         <span>Analyzing</span>
+                                         <small>Your Video</small>
+                                     </div>
+                                     <div class="studio-orbit-node" style="--a:45deg">
+                                         <div class="studio-orbit-node-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                         <span>Planning</span>
+                                         <small>Magic</small>
+                                     </div>
+                                     <div class="studio-orbit-node" style="--a:225deg">
+                                         <div class="studio-orbit-node-icon"><i class="fa-solid fa-wave-square"></i></div>
+                                         <span>Syncing</span>
+                                         <small>Everything</small>
+                                     </div>
+                                     <div class="studio-orbit-node" style="--a:135deg">
+                                         <div class="studio-orbit-node-icon"><i class="fa-solid fa-wand-magic"></i></div>
+                                         <span>Adding</span>
+                                         <small>Effects</small>
+                                     </div>
+                                 </div>
+                                <div class="studio-orbit-center">
+                                    <div class="studio-orbit-core"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                </div>
+                            </div>
+                            <p class="studio-orbit-hint">Describe your edit above to get started</p>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div class="studio-generating hidden" id="studio-generating">
+                            <div class="studio-generating-anim">
+                                <div class="studio-gen-ring"></div>
+                                <div class="studio-gen-core"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            </div>
+                            <p class="studio-generating-text">VeerAlyze Studio AI is editing your video...</p>
+                            <div class="studio-gen-steps" id="studio-gen-steps">
+                                <div class="studio-gen-step active"><i class="fa-solid fa-brain"></i> Analyzing your video</div>
+                                <div class="studio-gen-step"><i class="fa-solid fa-palette"></i> Rendering creative filters</div>
+                                <div class="studio-gen-step"><i class="fa-solid fa-music"></i> Mixing audio channels</div>
+                                <div class="studio-gen-step"><i class="fa-solid fa-scissors"></i> Applying edits with FFmpeg</div>
+                            </div>
+                        </div>
+
+                        <!-- Result: Edited Video player and chat -->
+                        <div class="studio-result hidden" id="studio-result">
+                            <div class="studio-result-header">
+                                <div class="studio-result-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Edited Video Preview</div>
+                                <div class="studio-result-actions">
+                                    <a class="studio-action-btn" id="studio-download-btn" href="#" download="edited-video.mp4" title="Download Edited Video" style="text-decoration:none;"><i class="fa-solid fa-download"></i></a>
+                                    <button class="studio-action-btn" id="studio-copy-btn" title="Copy Edit Details"><i class="fa-solid fa-copy"></i></button>
+                                    <button class="studio-action-btn" id="studio-regenerate-btn" title="Re-Edit Video"><i class="fa-solid fa-rotate"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Video player for edited clip -->
+                            <div class="studio-video-container" style="margin-bottom:0.75rem;">
+                                <video id="studio-video-player" controls style="width:100%; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:#000; display:block; aspect-ratio: 16/9;"></video>
+                            </div>
+
+                            <div class="studio-result-body" id="studio-result-body" style="padding:0.75rem 1rem; border-radius:10px; max-height:100px; min-height:60px;"></div>
+
+                            <!-- Studio Chat -->
+                            <div class="studio-chat-section">
+                                <div class="studio-chat-label"><i class="fa-solid fa-comments"></i> Refine your video edits with AI</div>
+                                <div class="studio-chat-messages" id="studio-chat-messages"></div>
+                                <div class="studio-chat-input-row">
+                                    <input class="studio-chat-input" id="studio-chat-input" type="text" placeholder="Ask AI to refine the video (e.g. make it black and white)..." maxlength="400">
+                                    <button class="studio-chat-send" id="studio-chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+                                </div>
+                                <div class="studio-chat-chips">
+                                    <button class="studio-chat-chip" data-msg="Make it grayscale (black & white)">Black & White</button>
+                                    <button class="studio-chat-chip" data-msg="Increase contrast and brightness">Enhance details</button>
+                                    <button class="studio-chat-chip" data-msg="Speed up the video to 1.5x">Speed up 1.5x</button>
+                                    <button class="studio-chat-chip" data-msg="Add bass boost to audio">Bass Boost</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- ═══ END STUDIO MODAL ═══ -->
+
+    <!-- ═══ DASHBOARD MODAL ═══ -->
+    <div class="modal-overlay hidden" id="dashboard-modal-overlay">
+        <div class="dashboard-modal">
+            <button class="modal-close-btn" id="dashboard-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="dashboard-modal-header">
+                <i class="fa-solid fa-chart-pie dashboard-icon"></i>
+                <h2>My <span>Dashboard</span></h2>
+                <p id="dashboard-user-name">Welcome back!</p>
+            </div>
+            <div class="dashboard-stats-row">
+                <div class="dashboard-stat-card">
+                    <div class="dashboard-stat-value" id="dash-total">0</div>
+                    <div class="dashboard-stat-label"><i class="fa-solid fa-video"></i> Videos Analyzed</div>
+                </div>
+                <div class="dashboard-stat-card">
+                    <div class="dashboard-stat-value" id="dash-best">—</div>
+                    <div class="dashboard-stat-label"><i class="fa-solid fa-trophy"></i> Best Score</div>
+                </div>
+                <div class="dashboard-stat-card">
+                    <div class="dashboard-stat-value" id="dash-avg">—</div>
+                    <div class="dashboard-stat-label"><i class="fa-solid fa-chart-line"></i> Avg Score</div>
+                </div>
+            </div>
+            <div class="dashboard-history-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Analyses</div>
+            <div class="dashboard-history-list" id="dashboard-history-list">
+                <div class="dashboard-history-empty" id="dashboard-history-empty"><i class="fa-solid fa-folder-open"></i><p>No analyses yet. Upload your first video!</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SHARE MODAL ═══ -->
+    <div class="modal-overlay hidden" id="share-modal-overlay">
+        <div class="share-modal">
+            <button class="modal-close-btn" id="share-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="share-modal-header">
+                <i class="fa-solid fa-share-nodes share-icon"></i>
+                <h2>Share <span>Analysis</span></h2>
+                <p>Anyone with this link can view your results</p>
+            </div>
+            <div class="share-link-box">
+                <input type="text" id="share-link-input" class="share-link-input" readonly placeholder="Generating link...">
+                <button class="copy-share-btn" id="copy-share-btn"><i class="fa-solid fa-copy"></i> Copy</button>
+            </div>
+            <div class="share-status" id="share-status"></div>
+        </div>
+    </div>
+
+    <!-- ═══ YOUTUBE PUBLISH MODAL ═══ -->
+    <div class="modal-overlay hidden" id="yt-publish-modal-overlay">
+        <div class="yt-publish-modal">
+            <button class="modal-close-btn" id="yt-publish-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="yt-publish-modal-header">
+                <i class="fa-brands fa-youtube yt-publish-icon"></i>
+                <h2>Publish to <span>YouTube</span></h2>
+                <p>Upload this video directly using your Google account permissions</p>
+            </div>
+            
+            <div class="yt-publish-form">
+                <div class="input-group">
+                    <label for="yt-video-title"><i class="fa-solid fa-heading"></i> Video Title</label>
+                    <input type="text" id="yt-video-title" placeholder="Loading AI Title..." required>
+                </div>
+                <div class="input-group">
+                    <label for="yt-video-desc"><i class="fa-solid fa-align-left"></i> Video Description</label>
+                    <textarea id="yt-video-desc" rows="6" placeholder="Loading AI Description..." required></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="yt-video-tags"><i class="fa-solid fa-tags"></i> Tags (Comma separated)</label>
+                    <input type="text" id="yt-video-tags" placeholder="e.g. tech, coding, ai">
+                </div>
+                <div class="input-group">
+                    <label for="yt-privacy-status"><i class="fa-solid fa-lock"></i> Privacy Status</label>
+                    <select id="yt-privacy-status" class="yt-privacy-select">
+                        <option value="unlisted" selected>Unlisted (Recommended - review first)</option>
+                        <option value="private">Private</option>
+                        <option value="public">Public</option>
+                    </select>
+                </div>
+                
+                <div class="yt-publish-progress-container hidden" id="yt-upload-progress-container">
+                    <div class="yt-progress-bar">
+                        <div class="yt-progress-fill" id="yt-upload-progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="yt-upload-status" id="yt-upload-status">Preparing file...</div>
+                </div>
+
+                <div class="yt-error-msg hidden" id="yt-upload-error-msg"></div>
+                
+                <button class="primary-btn yt-submit-btn" id="yt-start-upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Start Upload</button>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ AUTH MODAL ═══ -->
+    <div class="modal-overlay hidden" id="auth-modal-overlay">
+        <div class="auth-modal auth-modal-clean">
+            <button class="modal-close-btn" id="auth-modal-close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="auth-modal-brand-badge">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+
+            <h2 class="auth-modal-title">Sign in to <span>VeerAlyze</span></h2>
+            <p class="auth-modal-desc" id="auth-modal-desc">Sign in with Google to save your video reports, access history logs, and unlock deep channel growth analytics.</p>
+            
+            <div id="auth-error-msg" style="color: #ef4444; font-size: 0.85rem; display: none; margin-bottom: 0.8rem; background: rgba(239, 68, 68, 0.1); padding: 0.6rem 0.9rem; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.25); text-align: left;"></div>
+
+            <div class="auth-action-box">
+                <button id="google-auth-btn" class="google-continue-btn" type="button">
+                    <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+            </div>
+
+            <p class="auth-terms-disclaimer">
+                By continuing, you agree to VeerAlyze's <a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a><br>and <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══ ACCOUNT, SETTINGS & PRIVATE VAULT MODAL ═══ -->
+    <div class="modal-overlay hidden" id="account-settings-modal-overlay">
+        <div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-heading">
+            <button class="modal-close-btn" id="account-modal-close" title="Close Settings"><i class="fa-solid fa-xmark"></i></button>
+            <div class="account-modal-layout">
+                <aside class="account-sidebar">
+                    <div class="account-sidebar-head">
+                        <div class="account-mini-avatar-wrap">
+                            <img id="acct-sidebar-avatar" src="/logo.png" alt="Avatar">
+                        </div>
+                        <div class="account-mini-meta">
+                            <strong id="acct-sidebar-name">Creator</strong>
+                            <span id="acct-sidebar-plan" class="acct-plan-pill"><i class="fa-solid fa-shield-halved"></i> Private Vault</span>
+                        </div>
+                    </div>
+                    <nav class="account-nav-tabs" id="account-nav-tabs">
+                        <button type="button" class="account-nav-btn active" data-acct-tab="profile"><i class="fa-solid fa-user-gear"></i> Account &amp; Profile</button>
+                        <button type="button" class="account-nav-btn" data-acct-tab="preferences"><i class="fa-solid fa-sliders"></i> Studio Preferences</button>
+                        <button type="button" class="account-nav-btn" data-acct-tab="vault"><i class="fa-solid fa-database"></i> Vault &amp; Privacy</button>
+                        <button type="button" class="account-nav-btn" data-acct-tab="apps"><i class="fa-brands fa-youtube"></i> Connected Apps</button>
+                    </nav>
+                    <div class="account-sidebar-foot">
+                        <button type="button" class="account-signout-side-btn" id="acct-modal-logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+                    </div>
+                </aside>
+
+                <div class="account-content">
+                    <!-- TAB: PROFILE -->
+                    <div class="account-tab-pane active" id="acct-pane-profile">
+                        <div class="acct-pane-header">
+                            <h2 id="account-modal-heading">Account &amp; Profile</h2>
+                            <p>Manage your VeerAlyze Studio creator identity and verified account details.</p>
+                        </div>
+                        <div class="acct-identity-card">
+                            <img id="acct-profile-avatar" src="/logo.png" alt="Creator Avatar" class="acct-profile-avatar">
+                            <div class="acct-identity-meta">
+                                <div class="acct-identity-name-row">
+                                    <strong id="acct-profile-name">Creator</strong>
+                                    <span class="acct-verified-badge"><i class="fa-solid fa-circle-check"></i> Google Verified</span>
+                                </div>
+                                <div class="acct-identity-email" id="acct-profile-email">—</div>
+                                <div class="acct-identity-uid">
+                                    <span>Account ID: <code id="acct-profile-uid">—</code></span>
+                                    <button type="button" class="acct-copy-uid-btn" id="acct-copy-uid-btn" title="Copy Account ID"><i class="fa-regular fa-copy"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="acct-form-grid">
+                            <div class="acct-field">
+                                <label for="pref-display-name">Creator Display Name</label>
+                                <input type="text" id="pref-display-name" maxlength="60" placeholder="Your channel or creator name">
+                            </div>
+                            <div class="acct-field">
+                                <label for="pref-handle">Creator Handle</label>
+                                <input type="text" id="pref-handle" maxlength="40" placeholder="@yourchannel">
+                            </div>
+                            <div class="acct-field acct-field-full">
+                                <label for="pref-niche">Primary Niche / Category</label>
+                                <input type="text" id="pref-niche" maxlength="60" placeholder="e.g. Tech Reviews, Gaming, Finance, Vlogs, Education">
+                            </div>
+                        </div>
+                        <div class="acct-actions-row">
+                            <button type="button" class="acct-save-btn" id="save-profile-prefs-btn"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: PREFERENCES -->
+                    <div class="account-tab-pane" id="acct-pane-preferences">
+                        <div class="acct-pane-header">
+                            <h2>Studio Preferences</h2>
+                            <p>Customize default upload targets and AI output behavior across sessions.</p>
+                        </div>
+                        <div class="acct-form-grid">
+                            <div class="acct-field">
+                                <label for="pref-default-format">Default Target Format</label>
+                                <select id="pref-default-format">
+                                    <option value="all">All Video Types</option>
+                                    <option value="shorts">YouTube Shorts (9:16 Vertical)</option>
+                                    <option value="videos">Long-Form Videos (16:9 Landscape)</option>
+                                </select>
+                            </div>
+                            <div class="acct-field">
+                                <label for="pref-default-lang">Preferred Coaching Tone</label>
+                                <select id="pref-default-lang">
+                                    <option value="auto">Auto (Match Video Language)</option>
+                                    <option value="hinglish">Hinglish (Creator Style)</option>
+                                    <option value="english">English (Global Studio)</option>
+                                    <option value="hindi">Hindi (Devanagari)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="acct-toggle-list">
+                            <label class="acct-toggle-row">
+                                <div>
+                                    <strong>Auto-Enable Viral Text Overlay on Best Frame</strong>
+                                    <span>Automatically preview dynamic CTR typography overlay inside Thumbnail Studio.</span>
+                                </div>
+                                <input type="checkbox" id="pref-auto-overlay" checked>
+                            </label>
+                            <label class="acct-toggle-row">
+                                <div>
+                                    <strong>Include Retention Radar Summary in Exports</strong>
+                                    <span>Attach timestamp drop-off diagnostics in PDF and JSON audit downloads.</span>
+                                </div>
+                                <input type="checkbox" id="pref-pdf-timeline" checked>
+                            </label>
+                        </div>
+                        <div class="acct-actions-row">
+                            <button type="button" class="acct-save-btn" id="save-studio-prefs-btn"><i class="fa-solid fa-check"></i> Save Preferences</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: VAULT & PRIVACY -->
+                    <div class="account-tab-pane" id="acct-pane-vault">
+                        <div class="acct-pane-header">
+                            <h2>Private Vault &amp; Data Control</h2>
+                            <p>Only your signed-in account can access files saved in this isolated server vault.</p>
+                        </div>
+                        <div class="vault-storage-card">
+                            <div class="vault-storage-top">
+                                <span><i class="fa-solid fa-hard-drive"></i> Vault Storage Usage</span>
+                                <strong id="vault-usage-label">0 MB / 2,048 MB</strong>
+                            </div>
+                            <div class="vault-progress-track">
+                                <div class="vault-progress-fill" id="vault-progress-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="vault-counts-row">
+                                <span><i class="fa-solid fa-film"></i> <strong id="vault-videos-count">0</strong> Saved Videos</span>
+                                <span><i class="fa-solid fa-image"></i> <strong id="vault-thumbs-count">0</strong> HD Thumbnails</span>
+                                <span><i class="fa-solid fa-clock-rotate-left"></i> <strong id="vault-history-count">0</strong> Reports</span>
+                            </div>
+                        </div>
+                        <div class="vault-actions-grid">
+                            <button type="button" class="vault-action-btn secondary" id="vault-open-history-btn"><i class="fa-solid fa-folder-open"></i> Open Saved History</button>
+                            <button type="button" class="vault-action-btn secondary" id="vault-export-data-btn"><i class="fa-solid fa-file-export"></i> Export Account JSON</button>
+                            <button type="button" class="vault-action-btn danger" id="vault-clear-all-btn"><i class="fa-solid fa-trash-can"></i> Delete All Vault Videos &amp; History</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: CONNECTED APPS -->
+                    <div class="account-tab-pane" id="acct-pane-apps">
+                        <div class="acct-pane-header">
+                            <h2>Connected Apps &amp; Integrations</h2>
+                            <p>Manage Google authentication and YouTube Channel OAuth connections.</p>
+                        </div>
+                        <div class="connected-app-list">
+                            <div class="connected-app-item">
+                                <div class="connected-app-icon google"><i class="fa-brands fa-google"></i></div>
+                                <div class="connected-app-info">
+                                    <strong>Google Identity &amp; Private Vault</strong>
+                                    <span id="apps-google-status">Signed in with verified Firebase session</span>
+                                </div>
+                                <span class="connected-status-pill on">Active</span>
+                            </div>
+                            <div class="connected-app-item">
+                                <div class="connected-app-icon yt"><i class="fa-brands fa-youtube"></i></div>
+                                <div class="connected-app-info">
+                                    <strong>YouTube Data &amp; Analytics API</strong>
+                                    <span id="apps-yt-status">Not linked yet</span>
+                                </div>
+                                <button type="button" class="connected-app-action-btn" id="apps-yt-toggle-btn">Link Channel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ BRANDED CONFIRMATION MODAL ═══ -->
+    <div class="modal-overlay hidden" id="confirm-modal-overlay">
+        <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+            <div class="confirm-icon-badge" id="confirm-modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 id="confirm-modal-title">Confirm Action</h3>
+            <p id="confirm-modal-message">Are you sure you want to proceed?</p>
+            <div class="confirm-modal-actions">
+                <button type="button" class="confirm-btn-cancel" id="confirm-btn-cancel">Cancel</button>
+                <button type="button" class="confirm-btn-ok" id="confirm-btn-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ QUICK HELP & SHORTCUTS MODAL ═══ -->
+    <div class="modal-overlay hidden" id="help-modal-overlay">
+        <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+            <button class="modal-close-btn" id="help-modal-close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="help-modal-header">
+                <span class="help-badge"><i class="fa-solid fa-keyboard"></i> STUDIO GUIDE</span>
+                <h2 id="help-modal-title">Keyboard Shortcuts &amp; Vault Quick Guide</h2>
+            </div>
+            <div class="help-shortcuts-list">
+                <div class="shortcut-row"><span>Close active modal / menu / drawer</span><kbd>Esc</kbd></div>
+                <div class="shortcut-row"><span>Toggle Analysis History Drawer</span><kbd>Ctrl / Cmd + H</kbd></div>
+                <div class="shortcut-row"><span>Open Creator Dashboard (Signed-in)</span><kbd>Ctrl / Cmd + D</kbd></div>
+                <div class="shortcut-row"><span>Open Account &amp; Preferences (Signed-in)</span><kbd>Ctrl / Cmd + ,</kbd></div>
+            </div>
+            <div class="help-modal-footer">
+                <a href="/support.html" class="help-full-guide-link"><i class="fa-solid fa-book-open"></i> Open Full Help &amp; Vault Guide</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

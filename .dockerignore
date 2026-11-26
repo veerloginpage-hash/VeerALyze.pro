@@ -1,0 +1,14 @@
+# Exclude heavy runtime/dev artifacts from Docker build context
+node_modules/
+uploads/
+temp_uploads/
+user_storage/
+shares_store/
+.env
+.env.*
+!.env.example
+.va_session_secret
+.firebase/
+.git/
+*.log
+.gemini/
